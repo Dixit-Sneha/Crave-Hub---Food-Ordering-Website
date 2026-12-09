@@ -1,22 +1,10 @@
 import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-body",
-});
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-heading",
-});
-
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "CraveBite | Premium Food Delivery",
-  description: "Cravings delivered fast! Order from your favorite premium restaurants with CraveBite.",
+  title: "Crave Hub | Food Delivery",
+  description: "Cravings delivered fast! Order from restaurants near you with Crave Hub.",
 };
 
 export default function RootLayout({
@@ -26,10 +14,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${outfit.variable}`}>
-        <Providers>
-          {children}
-        </Providers>
+      <body>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

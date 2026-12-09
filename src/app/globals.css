@@ -15,8 +15,8 @@
   --color-success: #4caf50;
   
   /* Typography */
-  --font-heading: 'Outfit', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-heading: 'Outfit', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   
   /* Shadows */
   --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);

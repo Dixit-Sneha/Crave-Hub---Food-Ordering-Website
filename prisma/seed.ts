@@ -1,5 +1,5 @@
-const { PrismaClient } = require('@prisma/client');
-const bcrypt = require('bcryptjs');
+import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -14,7 +14,7 @@ async function main() {
 
   console.log("Seeding test user...");
   const hashedPassword = await bcrypt.hash("password123", 10);
-  const testUser = await prisma.user.create({
+  await prisma.user.create({
     data: {
       name: "Test User",
       email: "test@cravebite.com",

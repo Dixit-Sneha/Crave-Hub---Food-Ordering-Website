@@ -22,7 +22,9 @@ export default function RegisterPage() {
     const newErrors: Record<string, string> = {};
     if (!formData.name) newErrors.name = "Name is required";
     if (!formData.email) newErrors.email = "Email is required";
-    if (!formData.password || formData.password.length < 6) newErrors.password = "Password must be at least 6 characters";
+    if (!formData.password || formData.password.length < 8) {
+      newErrors.password = "Password must be at least 8 characters";
+    }
     return newErrors;
   };
 
@@ -49,10 +51,10 @@ export default function RegisterPage() {
 
       if (!res.ok) {
         if (data.errors) {
-          // Map Zod errors if needed
           const formErrs: Record<string, string> = {};
-          data.errors.forEach((err: any) => {
-            formErrs[err.path[0]] = err.message;
+          (data.errors as Array<{ path?: string[]; message?: string }>).forEach((err) => {
+            const key = err.path?.[0] ?? "form";
+            formErrs[key] = err.message ?? "Invalid value";
           });
           setErrors(formErrs);
         } else {
@@ -68,7 +70,7 @@ export default function RegisterPage() {
         router.push("/dashboard");
         router.refresh();
       }
-    } catch (err) {
+    } catch {
       setErrors({ form: "Network error, please try again." });
     } finally {
       setLoading(false);

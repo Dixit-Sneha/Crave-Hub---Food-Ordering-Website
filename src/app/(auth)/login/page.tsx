@@ -37,7 +37,7 @@ export default function LoginPage() {
         router.push("/dashboard");
         router.refresh();
       }
-    } catch (err) {
+    } catch {
       setError("An error occurred. Please try again.");
     } finally {
       setLoading(false);
@@ -88,7 +88,7 @@ export default function LoginPage() {
         </button>
 
         <div className="form-footer-link">
-          Don't have an account? <Link href="/register">Sign up</Link>
+          Don&apos;t have an account? <Link href="/register">Sign up</Link>
         </div>
       </form>
     </div>
