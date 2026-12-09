@@ -11,12 +11,12 @@
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
-    "@prisma/client": "^6.4.0",
+    "@prisma/client": "6.4.0",
     "bcryptjs": "^3.0.3",
     "lucide-react": "^0.475.0",
     "next": "^16.5.1",
     "next-auth": "^4.24.14",
-    "prisma": "^6.4.0",
+    "prisma": "6.4.0",
     "razorpay": "^2.9.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",

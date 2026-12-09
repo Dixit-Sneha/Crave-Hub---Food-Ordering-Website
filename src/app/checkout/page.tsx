@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { Minus, Plus, Trash2 } from "lucide-react";
 
 type OrderCreationResponse = {
   orderId: string;
@@ -16,11 +17,12 @@ type OrderCreationResponse = {
 };
 
 export default function CheckoutPage() {
-  const { items, totalAmount, clearCart, restaurantId } = useCart();
+  const { items, totalAmount, clearCart, updateQuantity, removeItem, restaurantId } = useCart();
   const { status } = useSession();
   const router = useRouter();
 
   const [address, setAddress] = useState("");
+  const [addressPrefilled, setAddressPrefilled] = useState(false);
   const [loading, setLoading] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState("");
@@ -32,6 +34,27 @@ export default function CheckoutPage() {
       router.push("/login");
     }
   }, [status, router]);
+
+  useEffect(() => {
+    if (status !== "authenticated" || addressPrefilled) return;
+    let active = true;
+    fetch("/api/user/profile")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { user?: { defaultAddress?: string | null } } | null) => {
+        if (!active) return;
+        const savedAddress = data?.user?.defaultAddress?.trim();
+        if (savedAddress) {
+          setAddress((prev) => prev || savedAddress);
+        }
+        setAddressPrefilled(true);
+      })
+      .catch(() => {
+        if (active) setAddressPrefilled(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [status, addressPrefilled]);
 
   if (status === "loading") {
     return (
@@ -132,7 +155,7 @@ export default function CheckoutPage() {
       <div className="container" style={{ padding: "4rem 0", minHeight: "60vh" }}>
         <h1 style={{ fontSize: "2.5rem", marginBottom: "2rem" }}>Checkout</h1>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 350px", gap: "2rem" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "2rem" }}>
           {/* Order Summary */}
           <div className="glass-card" style={{ padding: "2rem" }}>
             <h3 style={{ fontSize: "1.5rem", marginBottom: "1.5rem", borderBottom: "1px solid var(--color-border)", paddingBottom: "0.5rem" }}>
@@ -141,7 +164,7 @@ export default function CheckoutPage() {
 
             <div style={{ display: "flex", flexDirection: "column", gap: "1rem", marginBottom: "2rem" }}>
               {items.map((item) => (
-                <div key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
                     <div
                       style={{
@@ -155,7 +178,33 @@ export default function CheckoutPage() {
                     />
                     <div>
                       <h4 style={{ fontWeight: 600 }}>{item.name}</h4>
-                      <p style={{ color: "var(--color-text-muted)", fontSize: "0.875rem" }}>Qty: {item.quantity}</p>
+                      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.25rem" }}>
+                        <button
+                          type="button"
+                          aria-label={`Decrease quantity of ${item.name}`}
+                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          style={{ padding: "0.2rem", border: "1px solid var(--color-border)", borderRadius: "4px", background: "white", cursor: "pointer" }}
+                        >
+                          <Minus size={14} />
+                        </button>
+                        <span style={{ fontSize: "0.875rem", minWidth: "1.5rem", textAlign: "center" }}>{item.quantity}</span>
+                        <button
+                          type="button"
+                          aria-label={`Increase quantity of ${item.name}`}
+                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          style={{ padding: "0.2rem", border: "1px solid var(--color-border)", borderRadius: "4px", background: "white", cursor: "pointer" }}
+                        >
+                          <Plus size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${item.name}`}
+                          onClick={() => removeItem(item.id)}
+                          style={{ padding: "0.2rem", border: "none", background: "transparent", color: "var(--color-error)", cursor: "pointer" }}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                   <div style={{ fontWeight: 600 }}>${(item.price * item.quantity).toFixed(2)}</div>

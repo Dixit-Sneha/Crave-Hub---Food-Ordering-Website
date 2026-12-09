@@ -35,12 +35,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </Link>
           </li>
           <li>
-            <Link href="#" className="sidebar-link">
+            <Link href="/dashboard/addresses" className="sidebar-link">
               <MapPin size={20} /> Addresses
             </Link>
           </li>
           <li>
-            <Link href="#" className="sidebar-link">
+            <Link href="/dashboard/profile" className="sidebar-link">
               <User size={20} /> Profile
             </Link>
           </li>
