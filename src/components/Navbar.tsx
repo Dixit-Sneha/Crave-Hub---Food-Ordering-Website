@@ -10,7 +10,7 @@ const emptySubscribe = () => () => {};
 
 export function Navbar() {
   const { data: session } = useSession();
-  const { totalItems } = useCart();
+  const { totalItems, openCart } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -24,7 +24,7 @@ export function Navbar() {
         position: "sticky",
         top: 0,
         zIndex: 50,
-        background: "rgba(255, 255, 255, 0.8)",
+        background: "rgba(255, 255, 255, 0.9)",
         backdropFilter: "blur(12px)",
         borderBottom: "1px solid var(--color-border)",
         padding: "1rem 0",
@@ -33,7 +33,7 @@ export function Navbar() {
       <div className="container" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <Link href="/" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <Utensils size={28} color="var(--color-primary)" />
-          <span style={{ fontSize: "1.25rem", fontWeight: 800, fontFamily: "var(--font-heading)" }}>Crave Hub</span>
+          <span style={{ fontSize: "1.25rem", fontWeight: 800, fontFamily: "var(--font-heading)" }}>CraveHub</span>
         </Link>
 
         {/* Desktop Nav */}
@@ -42,13 +42,28 @@ export function Navbar() {
             Restaurants
           </Link>
 
-          <Link href="/checkout" style={{ position: "relative", display: "flex", alignItems: "center" }} aria-label="Cart">
-            <ShoppingCart size={24} />
+          <button
+            type="button"
+            onClick={openCart}
+            style={{
+              position: "relative",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.4rem",
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
+              padding: "0.25rem",
+              color: "inherit",
+            }}
+            aria-label="Open Cart"
+          >
+            <ShoppingCart size={23} />
             {mounted && totalItems > 0 && (
               <span
                 style={{
                   position: "absolute",
-                  top: -8,
+                  top: -6,
                   right: -8,
                   background: "var(--color-primary)",
                   color: "white",
@@ -65,32 +80,68 @@ export function Navbar() {
                 {totalItems}
               </span>
             )}
-          </Link>
+          </button>
 
           {session ? (
-            <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
               <Link href="/dashboard" className="btn btn-secondary" style={{ padding: "0.4rem 1rem" }}>
                 <User size={18} /> Dashboard
               </Link>
               <button
+                type="button"
                 onClick={() => signOut({ callbackUrl: "/" })}
                 className="btn"
                 aria-label="Sign out"
-                style={{ padding: "0.4rem 1rem", background: "transparent", border: "1px solid var(--color-border)" }}
+                style={{ padding: "0.4rem 0.85rem", background: "transparent", border: "1px solid var(--color-border)" }}
               >
                 <LogOut size={18} />
               </button>
             </div>
           ) : (
-            <Link href="/login" className="btn btn-primary">
-              Login
-            </Link>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <Link href="/login" style={{ fontWeight: 600 }}>
+                Login
+              </Link>
+              <Link href="/register" className="btn btn-primary">
+                Sign Up
+              </Link>
+            </div>
           )}
         </div>
 
         {/* Mobile Toggle */}
-        <div className="md-hidden">
+        <div className="md-hidden" style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
           <button
+            type="button"
+            onClick={openCart}
+            aria-label="Open Cart"
+            style={{ position: "relative", background: "none", border: "none", cursor: "pointer", padding: "0.2rem" }}
+          >
+            <ShoppingCart size={24} />
+            {mounted && totalItems > 0 && (
+              <span
+                style={{
+                  position: "absolute",
+                  top: -6,
+                  right: -8,
+                  background: "var(--color-primary)",
+                  color: "white",
+                  fontSize: "0.68rem",
+                  fontWeight: "bold",
+                  width: 17,
+                  height: 17,
+                  borderRadius: "50%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {totalItems}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
             style={{ background: "none", border: "none", cursor: "pointer" }}
@@ -121,9 +172,25 @@ export function Navbar() {
           <Link href="/restaurants" onClick={() => setMobileMenuOpen(false)}>
             Restaurants
           </Link>
-          <Link href="/checkout" onClick={() => setMobileMenuOpen(false)} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              openCart();
+            }}
+            style={{
+              textAlign: "left",
+              background: "none",
+              border: "none",
+              fontSize: "1rem",
+              fontWeight: 500,
+              cursor: "pointer",
+              padding: 0,
+              color: "inherit",
+            }}
+          >
             Cart ({mounted ? totalItems : 0})
-          </Link>
+          </button>
           <hr style={{ border: "none", borderTop: "1px solid var(--color-border)" }} />
           {session ? (
             <>
@@ -131,16 +198,22 @@ export function Navbar() {
                 Dashboard
               </Link>
               <button
+                type="button"
                 onClick={() => signOut({ callbackUrl: "/" })}
-                style={{ textAlign: "left", background: "none", border: "none", color: "var(--color-error)", fontWeight: 600, fontSize: "1rem" }}
+                style={{ textAlign: "left", background: "none", border: "none", color: "var(--color-error)", fontWeight: 600, fontSize: "1rem", cursor: "pointer", padding: 0 }}
               >
                 Logout
               </button>
             </>
           ) : (
-            <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="btn btn-primary" style={{ textAlign: "center" }}>
-              Login
-            </Link>
+            <div style={{ display: "flex", gap: "0.75rem" }}>
+              <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="btn btn-secondary" style={{ flex: 1, textAlign: "center" }}>
+                Login
+              </Link>
+              <Link href="/register" onClick={() => setMobileMenuOpen(false)} className="btn btn-primary" style={{ flex: 1, textAlign: "center" }}>
+                Sign Up
+              </Link>
+            </div>
           )}
         </div>
       )}

@@ -1,11 +1,12 @@
 import { getToken } from "next-auth/jwt";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getSafeCallbackUrl } from "@/lib/safeRedirect";
 
 export async function proxy(req: NextRequest) {
   const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
 
-  const { pathname } = req.nextUrl;
+  const { pathname, search } = req.nextUrl;
 
   const authRoutes = ["/login", "/register"];
   const protectedRoutes = ["/dashboard", "/checkout"];
@@ -14,11 +15,15 @@ export async function proxy(req: NextRequest) {
   const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route));
 
   if (isAuthRoute && token) {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
+    const requestedCallback = getSafeCallbackUrl(req.nextUrl.searchParams.get("callbackUrl"), "/dashboard");
+    return NextResponse.redirect(new URL(requestedCallback, req.url));
   }
 
   if (isProtectedRoute && !token) {
-    return NextResponse.redirect(new URL("/login", req.url));
+    const loginUrl = new URL("/login", req.url);
+    const target = `${pathname}${search || ""}`;
+    loginUrl.searchParams.set("callbackUrl", target);
+    return NextResponse.redirect(loginUrl);
   }
 
   return NextResponse.next();

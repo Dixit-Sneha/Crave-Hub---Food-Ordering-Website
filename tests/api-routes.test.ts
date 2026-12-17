@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { POST as registerPost, registerSchema } from "../src/app/api/auth/register/route";
+import { getSafeCallbackUrl } from "../src/lib/safeRedirect";
 
 test("registerSchema trims valid registration fields", () => {
   const parsed = registerSchema.parse({
@@ -35,4 +36,13 @@ test("POST /api/auth/register returns 400 on invalid Zod input", async () => {
   const data = (await res.json()) as { message: string; errors?: unknown[] };
   assert.equal(data.message, "Invalid input");
   assert.ok(Array.isArray(data.errors) && data.errors.length >= 3);
+});
+
+test("getSafeCallbackUrl allows internal checkout path and rejects external open redirects", () => {
+  assert.equal(getSafeCallbackUrl("/checkout"), "/checkout");
+  assert.equal(getSafeCallbackUrl("/restaurants?cuisine=Italian"), "/restaurants?cuisine=Italian");
+  assert.equal(getSafeCallbackUrl("https://evil.com/phish"), "/dashboard");
+  assert.equal(getSafeCallbackUrl("//evil.com"), "/dashboard");
+  assert.equal(getSafeCallbackUrl("/login?next=/checkout"), "/dashboard");
+  assert.equal(getSafeCallbackUrl(null), "/dashboard");
 });

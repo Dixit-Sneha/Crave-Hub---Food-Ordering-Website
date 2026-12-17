@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Minus, Plus, Trash2, Store, ShieldCheck } from "lucide-react";
 
 type OrderCreationResponse = {
   orderId: string;
@@ -17,7 +18,16 @@ type OrderCreationResponse = {
 };
 
 export default function CheckoutPage() {
-  const { items, totalAmount, clearCart, updateQuantity, removeItem, restaurantId } = useCart();
+  const {
+    items,
+    totalAmount,
+    clearCart,
+    updateQuantity,
+    removeItem,
+    restaurantId,
+    restaurantName,
+    restaurantSlug,
+  } = useCart();
   const { status } = useSession();
   const router = useRouter();
 
@@ -31,7 +41,7 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/login");
+      router.push("/login?callbackUrl=%2Fcheckout");
     }
   }, [status, router]);
 
@@ -69,7 +79,15 @@ export default function CheckoutPage() {
   }
 
   if (status === "unauthenticated") {
-    return null;
+    return (
+      <main>
+        <Navbar />
+        <div className="container" style={{ padding: "6rem 0", textAlign: "center", minHeight: "60vh" }}>
+          Redirecting to sign in...
+        </div>
+        <Footer />
+      </main>
+    );
   }
 
   if (items.length === 0) {
@@ -158,9 +176,36 @@ export default function CheckoutPage() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "2rem" }}>
           {/* Order Summary */}
           <div className="glass-card" style={{ padding: "2rem" }}>
-            <h3 style={{ fontSize: "1.5rem", marginBottom: "1.5rem", borderBottom: "1px solid var(--color-border)", paddingBottom: "0.5rem" }}>
-              Order Summary
-            </h3>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: "0.75rem",
+                flexWrap: "wrap",
+                marginBottom: "1.5rem",
+                borderBottom: "1px solid var(--color-border)",
+                paddingBottom: "0.75rem",
+              }}
+            >
+              <div>
+                <h3 style={{ fontSize: "1.45rem" }}>Order Summary</h3>
+                {restaurantName && (
+                  <p style={{ fontSize: "0.875rem", color: "var(--color-text-muted)", display: "flex", alignItems: "center", gap: "0.35rem", marginTop: "0.2rem" }}>
+                    <Store size={14} color="var(--color-primary)" /> {restaurantName}
+                  </p>
+                )}
+              </div>
+              {restaurantSlug && (
+                <Link
+                  href={`/restaurants/${restaurantSlug}`}
+                  className="btn btn-secondary"
+                  style={{ fontSize: "0.82rem", padding: "0.35rem 0.85rem" }}
+                >
+                  + Add More Items
+                </Link>
+              )}
+            </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "1rem", marginBottom: "2rem" }}>
               {items.map((item) => (
@@ -253,8 +298,22 @@ export default function CheckoutPage() {
               style={{ width: "100%", marginTop: "1rem" }}
               disabled={loading}
             >
-              {loading ? "Processing..." : "Proceed to Pay"}
+              {loading ? "Processing..." : `Proceed to Pay ($${totalAmount.toFixed(2)})`}
             </button>
+
+            <p
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.4rem",
+                fontSize: "0.8rem",
+                color: "var(--color-text-muted)",
+                marginTop: "0.85rem",
+              }}
+            >
+              <ShieldCheck size={15} color="var(--color-secondary)" />
+              Prices are verified against restaurant menu records at checkout.
+            </p>
           </div>
         </div>
       </div>

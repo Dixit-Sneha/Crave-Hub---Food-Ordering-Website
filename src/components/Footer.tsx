@@ -19,7 +19,7 @@ export function Footer() {
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
             <Utensils size={28} color="var(--color-primary)" />
             <span style={{ fontSize: "1.5rem", fontWeight: 800, fontFamily: "var(--font-heading)" }}>
-              Crave Hub
+              CraveHub
             </span>
           </div>
           <p style={{ color: "#aaa", marginBottom: "1.5rem" }}>
@@ -94,7 +94,7 @@ export function Footer() {
           fontSize: "0.875rem",
         }}
       >
-        &copy; {new Date().getFullYear()} Crave Hub. Built with Next.js, Prisma, and TypeScript.
+        &copy; {new Date().getFullYear()} CraveHub. Built with Next.js, Prisma, and TypeScript.
       </div>
     </footer>
   );

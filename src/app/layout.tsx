@@ -3,8 +3,8 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "Crave Hub | Food Delivery",
-  description: "Cravings delivered fast! Order from restaurants near you with Crave Hub.",
+  title: "CraveHub | Online Food Ordering & Delivery",
+  description: "Cravings delivered fast! Order from restaurants near you with CraveHub.",
 };
 
 export default function RootLayout({
