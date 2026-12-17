@@ -73,7 +73,3 @@ npm run typecheck  # Run TypeScript compiler check (tsc --noEmit)
 npm test           # Run unit tests (node:test via tsx)
 npm run build      # Create production Next.js build
 ```
-
-## License
-
-MIT License - see [LICENSE](LICENSE).
