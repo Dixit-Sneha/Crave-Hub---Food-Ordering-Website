@@ -1,5 +1,7 @@
 # CraveHub
 
+**Live Demo:** [crave-hub-blond.vercel.app](https://crave-hub-blond.vercel.app)
+
 A full-stack food ordering web application built with Next.js 16 (App Router), React 19, TypeScript, Prisma, NextAuth.js, and Razorpay integration. Customers can search and filter restaurants, filter menus by category or vegetarian options, manage a slide-over cart persisted across login/signup redirects, place server-validated orders, and track delivery status or reorder from their dashboard.
 
 ## Features
